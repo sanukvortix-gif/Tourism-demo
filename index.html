@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEYLON VOYAGE | Sri Lanka Tourism Concept Demo (Domain &amp; Package Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (LAGOON TEAL, SANDSTONE & TERRACOTTA)
+       ========================================================================== */
+    :root {
+      --bg-sand: #faf6ef;
+      --bg-linen: #f1e9dc;
+      --bg-mist: #e5d8c5;
+      --bg-card: #ffffff;
+      --lagoon-dark: #0f3b3c;
+      --lagoon-mid: #195456;
+      --terracotta: #c85a32;
+      --terracotta-hover: #a94521;
+      --terracotta-soft: rgba(200, 90, 50, 0.12);
+      --gold-leaf: #d4a359;
+      --ink-main: #152526;
+      --ink-muted: #536465;
+      --line-subtle: rgba(21, 37, 38, 0.12);
+      --shadow-card: 0 18px 44px rgba(15, 59, 60, 0.09);
+      --shadow-float: 0 28px 64px rgba(15, 59, 60, 0.17);
+      --rad-sm: 12px;
+      --rad-md: 20px;
+      --rad-lg: 28px;
+      --max-w: 1280px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --trans: all 0.4s var(--ease-out);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-sand);
+      color: var(--ink-main);
+      line-height: 1.7;
+      width: 100%;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Cinzel', Georgia, serif;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       2. PROGRESS BAR, DOMAIN NOTE MODAL & TOP RIBBON
+       ========================================================================== */
+    .scroll-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--lagoon-dark), var(--terracotta), var(--gold-leaf));
+      z-index: 2500;
+      transition: width 0.08s linear;
+    }
+
+    .domain-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 59, 60, 0.82);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      transition: opacity 0.35s var(--ease-out), visibility 0.35s var(--ease-out);
+    }
+
+    .domain-modal.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .domain-modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--rad-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 2.2rem 1.9rem;
+      text-align: center;
+      box-shadow: 0 32px 75px rgba(10, 35, 36, 0.32);
+      animation: popIn 0.45s var(--ease-out) both;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .domain-modal-box h2 {
+      font-size: clamp(1.55rem, 3.4vw, 2rem);
+      color: var(--lagoon-dark);
+      margin-bottom: 0.8rem;
+    }
+
+    .domain-modal-box p {
+      color: var(--ink-muted);
+      font-size: 0.93rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .sinhala-domain-note {
+      background: var(--bg-linen);
+      border-left: 4px solid var(--terracotta);
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      color: var(--ink-main);
+      font-size: 0.88rem;
+      text-align: left;
+      margin: 1.1rem 0 1.5rem;
+    }
+
+    .domain-ribbon {
+      width: 100%;
+      background: var(--lagoon-dark);
+      color: var(--bg-sand);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 1rem;
+      position: relative;
+      z-index: 1001;
+    }
+
+    /* ==========================================================================
+       3. BUTTONS & KEYFRAME ANIMATIONS
+       ========================================================================== */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 24px rgba(200, 90, 50, 0.28); }
+      50% { box-shadow: 0 12px 32px rgba(200, 90, 50, 0.44); }
+    }
+
+    @keyframes driftBadge {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-7px); }
+    }
+
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.92rem 1.85rem;
+      border-radius: 999px;
+      min-height: 46px;
+      transition: var(--trans);
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+      transition: transform 0.65s var(--ease-out);
+    }
+
+    .btn:hover::after {
+      transform: translateX(260%) skewX(-18deg);
+    }
+
+    .btn-terracotta {
+      background: var(--terracotta);
+      color: #ffffff;
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    .btn-terracotta:hover {
+      background: var(--terracotta-hover);
+      transform: translateY(-3px);
+    }
+
+    .btn-light-outline {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-light-outline:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+    }
+
+    .btn-dark-ghost {
+      background: var(--bg-card);
+      color: var(--lagoon-dark);
+      border: 1.5px solid rgba(15, 59, 60, 0.22);
+    }
+
+    .btn-dark-ghost:hover {
+      background: var(--bg-linen);
+      transform: translateY(-3px);
+    }
+
+    /* ==========================================================================
+       4. NAVIGATION
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(250, 246, 239, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line-subtle);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .navbar.scrolled {
+      box-shadow: 0 10px 30px rgba(15, 59, 60, 0.08);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 78px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.2rem, 2.1vw, 1.52rem);
+      color: var(--lagoon-dark);
+      letter-spacing: 0.06em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--lagoon-dark);
+      color: var(--gold-leaf);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .brand:hover .brand-mark {
+      transform: rotate(12deg) scale(1.05);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a:not(.btn) {
+      position: relative;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:not(.btn)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 2px;
+      background: var(--terracotta);
+      transition: width 0.3s var(--ease-out);
+    }
+
+    .nav-links a:not(.btn):hover {
+      color: var(--lagoon-dark);
+    }
+
+    .nav-links a:not(.btn):hover::after {
+      width: 100%;
+    }
+
+    .mobile-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      color: var(--lagoon-dark);
+      font-size: 1.55rem;
+    }
+
+    /* ==========================================================================
+       5. FULL-WIDTH HERO SECTION (IMAGE 1)
+       ========================================================================== */
+    .full-hero {
+      position: relative;
+      width: 100%;
+      min-height: clamp(540px, 84vh, 760px);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background-color: var(--lagoon-dark);
+    }
+
+    .full-hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      animation: kenBurnsSlow 14s ease-in-out infinite alternate;
+    }
+
+    .full-hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 4.5rem 0;
+      background: linear-gradient(95deg, rgba(10, 36, 37, 0.88) 0%, rgba(10, 36, 37, 0.62) 55%, rgba(10, 36, 37, 0.25) 100%);
+      color: #ffffff;
+    }
+
+    .hero-content-box {
+      max-width: 680px;
+    }
+
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    body.tour-ready .hero-anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.tour-ready .h-d1 { transition-delay: 0.06s; }
+    body.tour-ready .h-d2 { transition-delay: 0.15s; }
+    body.tour-ready .h-d3 { transition-delay: 0.24s; }
+    body.tour-ready .h-d4 { transition-delay: 0.33s; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--gold-leaf);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .full-hero h1 {
+      font-size: clamp(2.35rem, 5.2vw, 4.35rem);
+      color: #ffffff;
+      margin-bottom: 1.15rem;
+    }
+
+    .full-hero h1 em {
+      font-style: normal;
+      color: var(--gold-leaf);
+    }
+
+    .full-hero p {
+      font-size: clamp(1rem, 1.3vw, 1.15rem);
+      color: rgba(250, 246, 239, 0.9);
+      margin-bottom: 1.85rem;
+      max-width: 590px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.95rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 2.5rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .h-stat strong {
+      display: block;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      color: var(--gold-leaf);
+      line-height: 1.1;
+    }
+
+    .h-stat span {
+      font-size: 0.8rem;
+      color: rgba(250, 246, 239, 0.82);
+    }
+
+    /* ==========================================================================
+       6. SECTIONS, REVEALS & GRIDS
+       ========================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .r-d1 { transition-delay: 0.05s; }
+    .r-d2 { transition-delay: 0.1s; }
+    .r-d3 { transition-delay: 0.15s; }
+    .r-d4 { transition-delay: 0.2s; }
+
+    .section {
+      padding: clamp(3.5rem, 6.5vw, 5.25rem) 0;
+    }
+
+    .section-linen {
+      background: var(--bg-linen);
+    }
+
+    .section-head {
+      max-width: 700px;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      color: var(--terracotta);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      color: var(--lagoon-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-head p {
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       7. PACKAGES & INTERACTIVE TOUR ITEMS PRICE BUILDER
+       ========================================================================== */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .pkg-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: var(--rad-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: var(--trans);
+    }
+
+    .pkg-card:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-float);
+      border-color: var(--terracotta);
+    }
+
+    .pkg-media {
+      height: 215px;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-mist);
+    }
+
+    .pkg-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .pkg-card:hover .pkg-media img {
+      transform: scale(1.07);
+    }
+
+    .pkg-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--lagoon-dark);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.28rem 0.78rem;
+      border-radius: 999px;
+    }
+
+    .pkg-price-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: var(--terracotta);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .pkg-body {
+      padding: 1.4rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pkg-body h3 {
+      font-size: 1.35rem;
+      color: var(--lagoon-dark);
+      margin-bottom: 0.45rem;
+    }
+
+    .pkg-body p {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .pkg-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line-subtle);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .select-pkg-btn {
+      color: var(--terracotta);
+      font-weight: 700;
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .select-pkg-btn:hover {
+      transform: translateX(4px);
+    }
+
+    /* Live Package + Tour Items Calculator */
+    .builder-box {
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--rad-lg);
+      padding: clamp(1.5rem, 4vw, 2.75rem);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2.4rem;
+      align-items: start;
+    }
+
+    .builder-step {
+      margin-bottom: 1.5rem;
+    }
+
+    .step-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--lagoon-dark);
+      margin-bottom: 0.65rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .choice-pill {
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--bg-sand);
+      color: var(--ink-muted);
+      border: 1px solid var(--line-subtle);
+      min-height: 42px;
+      transition: var(--trans);
+    }
+
+    .choice-pill.active {
+      background: var(--lagoon-dark);
+      color: #ffffff;
+      border-color: var(--lagoon-dark);
+      transform: translateY(-2px);
+    }
+
+    .tour-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .tour-item-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-sand);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: var(--rad-sm);
+      padding: 0.8rem 0.95rem;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .tour-item-card:hover {
+      border-color: var(--terracotta);
+      background: #ffffff;
+    }
+
+    .tour-item-card.checked {
+      border-color: var(--terracotta);
+      background: var(--terracotta-soft);
+    }
+
+    .tour-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .tour-item-left input {
+      margin-top: 0.22rem;
+      accent-color: var(--terracotta);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .tour-item-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .tour-item-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .tour-item-price {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      white-space: nowrap;
+    }
+
+    .summary-panel {
+      position: sticky;
+      top: 96px;
+      background: var(--lagoon-dark);
+      color: var(--bg-sand);
+      border-radius: var(--rad-md);
+      padding: 2rem 1.75rem;
+      box-shadow: var(--shadow-float);
+    }
+
+    .live-total {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 2.9rem);
+      font-weight: 700;
+      color: var(--gold-leaf);
+      margin: 0.35rem 0 0.25rem;
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .live-total.bump {
+      transform: scale(1.05);
+    }
+
+    .live-lkr {
+      font-size: 0.88rem;
+      color: rgba(250, 246, 239, 0.8);
+      margin-bottom: 1rem;
+    }
+
+    .summary-lines {
+      list-style: none;
+      display: grid;
+      gap: 0.6rem;
+      padding: 1rem 0;
+      margin: 0.85rem 0 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.86rem;
+    }
+
+    .summary-lines li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .selected-items-preview {
+      font-size: 0.8rem;
+      color: rgba(250, 246, 239, 0.82);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       8. DESTINATIONS & 20-IMAGE GALLERY MOSAIC
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+
+    .f-btn {
+      padding: 0.58rem 1.3rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      border: 1px solid var(--line-subtle);
+      min-height: 40px;
+      transition: var(--trans);
+    }
+
+    .f-btn.active,
+    .f-btn:hover {
+      background: var(--lagoon-dark);
+      color: #ffffff;
+      border-color: var(--lagoon-dark);
+    }
+
+    .gallery-20-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.15rem;
+    }
+
+    .scene-tile {
+      position: relative;
+      border-radius: var(--rad-md);
+      overflow: hidden;
+      height: 235px;
+      background-color: var(--bg-mist);
+      box-shadow: var(--shadow-card);
+      transition: var(--trans);
+    }
+
+    .scene-tile:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .scene-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .scene-tile:hover img {
+      transform: scale(1.08);
+    }
+
+    .scene-caption {
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--lagoon-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       9. COASTAL BANNER & INQUIRY FORM
+       ========================================================================== */
+    .coast-banner {
+      background: linear-gradient(125deg, var(--lagoon-dark) 0%, var(--lagoon-mid) 100%);
+      color: #ffffff;
+      border-radius: var(--rad-lg);
+      padding: clamp(1.75rem, 4vw, 2.85rem);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.2rem;
+      align-items: center;
+      margin-bottom: 3.5rem;
+      box-shadow: var(--shadow-float);
+    }
+
+    .coast-banner-img {
+      width: 100%;
+      height: clamp(230px, 34vw, 310px);
+      object-fit: cover;
+      border-radius: var(--rad-md);
+      background-color: var(--lagoon-mid);
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .coast-banner:hover .coast-banner-img {
+      transform: scale(1.02);
+    }
+
+    .inquiry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--rad-lg);
+      padding: clamp(1.6rem, 4vw, 2.75rem);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: 2.4rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg-sand);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--rad-sm);
+      padding: 0.8rem 0.95rem;
+      color: var(--ink-main);
+      font-size: 0.94rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--terracotta);
+    }
+
+    .inquiry-confirm {
+      display: none;
+      padding: 0.95rem 1.05rem;
+      border-radius: var(--rad-sm);
+      background: var(--terracotta-soft);
+      border: 1px solid var(--terracotta);
+      color: var(--lagoon-dark);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       10. FOOTER
+       ========================================================================== */
+    footer {
+      width: 100%;
+      background: var(--lagoon-dark);
+      color: rgba(250, 246, 239, 0.84);
+      padding: 3.4rem 0 2rem;
+      font-size: 0.88rem;
+    }
+
+    .foot-cols {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 2rem;
+      padding-bottom: 2.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 1.5rem;
+    }
+
+    .foot-cols h4 {
+      color: #ffffff;
+      font-size: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .foot-cols ul {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .foot-cols a:hover {
+      color: var(--gold-leaf);
+    }
+
+    .foot-base {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVENESS & REDUCED MOTION
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .gallery-20-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 992px) {
+      .packages-grid,
+      .builder-box,
+      .coast-banner,
+      .inquiry-card {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .summary-panel {
+        position: static;
+      }
+
+      .gallery-20-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .foot-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-btn {
+        display: flex;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 78px;
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--line-subtle);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem;
+        gap: 0.85rem;
+        display: none;
+        box-shadow: var(--shadow-card);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links li a:not(.btn) {
+        display: block;
+        padding: 0.45rem 0;
+      }
+
+      .nav-links li .btn {
+        width: 100%;
+      }
+
+      .full-hero {
+        min-height: clamp(500px, 76vh, 660px);
+      }
+
+      .full-hero-overlay {
+        padding: 3.25rem 0;
+      }
+
+      .tour-items-grid,
+      .two-col,
+      .foot-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .gallery-20-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal, .hero-anim {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-bar" id="scrollBar"></div>
+
+  <!-- DOMAIN & CONCEPT DEMO MODAL -->
+  <div class="domain-modal" id="domainModal" role="dialog" aria-modal="true" aria-labelledby="domainModalTitle">
+    <div class="domain-modal-box">
+      <div class="domain-pill">✦ Sri Lanka Tourism Concept Demo</div>
+      <h2 id="domainModalTitle">Concept Demo &amp; Domain Preview</h2>
+      <p>
+        This website is a <strong>concept design demo</strong> for a Sri Lanka travel brand (sample domain: <strong>ceylonvoyage-demo.lk</strong>). All tour packages, item add-ons, prices, and 20 gallery photos are sample placeholders for client &amp; UI review.
+      </p>
+      <div class="sinhala-domain-note">
+        <strong>Domain &amp; Demo දැනුම්දීමයි:</strong> මෙය ශ්‍රී ලංකාවේ Tourism Website එකක design එක, animations, packages සහ tour items තෝරද්දී මිල වෙනස් වන calculator එක පෙන්වීමට සැකසූ <strong>Demo පිටුවකි</strong>. මෙහි ඇති domain name (<strong>ceylonvoyage-demo.lk</strong>) සහ මිල ගණන් ආදර්ශ (sample) තොරතුරු වේ.
+      </div>
+      <button type="button" class="btn btn-terracotta" id="enterDemoBtn" style="width: 100%;">
+        Explore Sri Lanka Tourism Demo →
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP DOMAIN RIBBON -->
+  <div class="domain-ribbon">
+    CONCEPT DEMO (ceylonvoyage-demo.lk) — Sri Lanka Tourism UI, 20 Photos &amp; Live Package Price Builder (Sample Rates)
+  </div>
+
+  <!-- NAVIGATION -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark">❖</span>
+        <span>CEYLON VOYAGE</span>
+      </a>
+
+      <button type="button" class="mobile-btn" id="mobileBtn" aria-label="Toggle Navigation" aria-expanded="false">☰</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#builder">Price Builder</a></li>
+        <li><a href="#gallery20">20 Scenes</a></li>
+        <li><a href="#coastal">Coastal Escape</a></li>
+        <li><a href="#inquire" class="btn btn-terracotta" style="padding: 0.55rem 1.2rem; font-size: 0.85rem;">Plan Trip</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- FULL-WIDTH HERO SECTION (IMAGE 1) -->
+  <section class="full-hero" id="home">
+    <img
+      src="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=1800&amp;q=85"
+      data-fallback-1="https://images.unsplash.com/photo-1546708973-b33954f5b132?auto=format&amp;fit=crop&amp;w=1800&amp;q=85"
+      alt="Full-width scenic Sri Lanka highlands and emerald landscape"
+      class="full-hero-img"
+    />
+    <div class="full-hero-overlay">
+      <div class="container">
+        <div class="hero-content-box">
+          <div class="hero-badge hero-anim h-d1">✦ Heritage Trails • Misty Tea Hills • Golden Coasts</div>
+          <h1 class="hero-anim h-d2">Discover the Soul of <em>Sri Lanka</em> in Motion.</h1>
+          <p class="hero-anim h-d3">
+            From ancient rock citadels and emerald hill trains to southern surf bays and wildlife sanctuaries—preview curated Sri Lanka tour packages and customize your itinerary items with real-time pricing.
+          </p>
+          <div class="hero-actions hero-anim h-d4">
+            <a href="#builder" class="btn btn-terracotta">Build &amp; Price Your Trip</a>
+            <a href="#gallery20" class="btn btn-light-outline">View 20 Sri Lanka Scenes</a>
+          </div>
+
+          <div class="hero-stats hero-anim h-d4">
+            <div class="h-stat">
+              <strong><span class="sl-count" data-target="25" data-suffix="+">0</span></strong>
+              <span>Curated Island Routes</span>
+            </div>
+            <div class="h-stat">
+              <strong><span class="sl-count" data-target="8" data-suffix=" Prov.">0</span></strong>
+              <span>Regions Across Sri Lanka</span>
+            </div>
+            <div class="h-stat">
+              <strong>20+</strong>
+              <span>Visual Destination Cards</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOUR PACKAGES SECTION (IMAGES 2, 3, 4) -->
+  <section class="section" id="packages">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Signature Itineraries</span>
+        <h2>Sri Lanka Tour Packages</h2>
+        <p>Click any package to load it into the live price calculator below, or select tour items individually.</p>
+      </div>
+
+      <div class="packages-grid">
+        <!-- IMAGE 2 -->
+        <article class="pkg-card reveal r-d1">
+          <div class="pkg-media">
+            <img
+              src="https://images.unsplash.com/photo-1546708973-b33954f5b132?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              data-fallback-1="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              alt="Ancient Sri Lanka heritage and temple landscape"
+            />
+            <span class="pkg-badge">3 Days / 2 Nights</span>
+            <span class="pkg-price-tag">$340 / person</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <h3>Cultural Triangle &amp; Kandy</h3>
+              <p>Ancient heritage landmarks, sacred temple visits, spice gardens, and scenic central hill drives.</p>
+            </div>
+            <div class="pkg-foot">
+              <span>Private Vehicle + Guide</span>
+              <button type="button" class="select-pkg-btn" data-pkg-index="0">Use Package →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- IMAGE 3 -->
+        <article class="pkg-card reveal r-d2">
+          <div class="pkg-media">
+            <img
+              src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              data-fallback-1="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              alt="Sri Lanka misty highlands, waterfalls and tea estates"
+            />
+            <span class="pkg-badge">6 Days / 5 Nights</span>
+            <span class="pkg-price-tag">$690 / person</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <h3>Tea Hills, Ella &amp; Safari</h3>
+              <p>Rolling tea plantations, highland train journey, misty viewpoints, and southern national park safari.</p>
+            </div>
+            <div class="pkg-foot">
+              <span>Boutique Stays Included</span>
+              <button type="button" class="select-pkg-btn" data-pkg-index="1">Use Package →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- IMAGE 4 -->
+        <article class="pkg-card reveal r-d3">
+          <div class="pkg-media">
+            <img
+              src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              data-fallback-1="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+              alt="Tropical Sri Lanka southern coast and palm beach"
+            />
+            <span class="pkg-badge">10 Days / 9 Nights</span>
+            <span class="pkg-price-tag">$1,180 / person</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <h3>Grand Ceylon Island Loop</h3>
+              <p>Complete island circuit combining cultural cities, Nuwara Eliya &amp; Ella hills, safari, and Galle coast.</p>
+            </div>
+            <div class="pkg-foot">
+              <span>Full Custom Route</span>
+              <button type="button" class="select-pkg-btn" data-pkg-index="2">Use Package →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE PACKAGE + TOUR ITEMS PRICE BUILDER -->
+  <section class="section section-linen" id="builder">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Interactive Pricing</span>
+        <h2>Package &amp; Tour Items Price Calculator</h2>
+        <p>Select a base package, traveler count, and optional tour items—watch the total price update live in USD &amp; LKR.</p>
+      </div>
+
+      <div class="builder-box reveal">
+        <div>
+          <div class="builder-step">
+            <span class="step-label">1. Choose Base Package</span>
+            <div class="pill-row" id="pkgSelectorPills">
+              <button type="button" class="choice-pill active" data-name="Cultural Triangle & Kandy (3D)" data-rate="340" data-days="3">3D Cultural ($340/p)</button>
+              <button type="button" class="choice-pill" data-name="Tea Hills, Ella & Safari (6D)" data-rate="690" data-days="6">6D Hills &amp; Safari ($690/p)</button>
+              <button type="button" class="choice-pill" data-name="Grand Ceylon Loop (10D)" data-rate="1180" data-days="10">10D Grand Loop ($1,180/p)</button>
+            </div>
+          </div>
+
+          <div class="builder-step">
+            <span class="step-label">2. Number of Travelers</span>
+            <div class="pill-row" id="travelerPills">
+              <button type="button" class="choice-pill" data-guests="1">1 Traveler</button>
+              <button type="button" class="choice-pill active" data-guests="2">2 Travelers</button>
+              <button type="button" class="choice-pill" data-guests="4">4 Travelers</button>
+              <button type="button" class="choice-pill" data-guests="6">6 Travelers</button>
+            </div>
+          </div>
+
+          <div class="builder-step" style="margin-bottom: 0;">
+            <span class="step-label">3. Select Optional Tour Items (Per Person)</span>
+            <div class="tour-items-grid" id="tourItemsList">
+              <label class="tour-item-card checked">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Scenic Hill Train Tickets" data-price="45" checked />
+                  <div>
+                    <span class="tour-item-title">Scenic Hill Train Tickets</span>
+                    <span class="tour-item-sub">Reserved highland rail leg</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$45</span>
+              </label>
+
+              <label class="tour-item-card">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Private Jeep Safari" data-price="85" />
+                  <div>
+                    <span class="tour-item-title">Private Jeep Safari</span>
+                    <span class="tour-item-sub">Morning/evening wildlife drive</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$85</span>
+              </label>
+
+              <label class="tour-item-card">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Galle Fort & Heritage Walk" data-price="35" />
+                  <div>
+                    <span class="tour-item-title">Galle Fort &amp; Heritage Walk</span>
+                    <span class="tour-item-sub">Guided coastal ramparts tour</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$35</span>
+              </label>
+
+              <label class="tour-item-card">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Tea Estate & Factory Visit" data-price="40" />
+                  <div>
+                    <span class="tour-item-title">Tea Estate &amp; Factory Visit</span>
+                    <span class="tour-item-sub">Ceylon tea tasting &amp; tour</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$40</span>
+              </label>
+
+              <label class="tour-item-card">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Southern Boat & Marine Tour" data-price="65" />
+                  <div>
+                    <span class="tour-item-title">Southern Boat &amp; Marine Tour</span>
+                    <span class="tour-item-sub">Coastal excursion experience</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$65</span>
+              </label>
+
+              <label class="tour-item-card">
+                <div class="tour-item-left">
+                  <input type="checkbox" class="tour-chk" data-title="Ayurveda Wellness Session" data-price="55" />
+                  <div>
+                    <span class="tour-item-title">Ayurveda Wellness Session</span>
+                    <span class="tour-item-sub">Herbal relaxation treatment</span>
+                  </div>
+                </div>
+                <span class="tour-item-price">+$55</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-panel">
+          <span class="eyebrow" style="color: var(--gold-leaf);">Live Estimate (Sample)</span>
+          <div class="live-total" id="liveUsdTotal">$770</div>
+          <div class="live-lkr" id="liveLkrTotal">Approx. LKR 231,000 (@ 300 sample rate)</div>
+
+          <ul class="summary-lines">
+            <li><span>Package</span><strong id="sumPkgName">Cultural Triangle &amp; Kandy (3D)</strong></li>
+            <li><span>Travelers</span><strong id="sumGuests">2 Guests</strong></li>
+            <li><span>Per-Person Total</span><strong id="sumPerPerson">$385</strong></li>
+            <li><span>Duration</span><strong id="sumDays">3 Days</strong></li>
+          </ul>
+
+          <div class="selected-items-preview">
+            <strong>Included Tour Items:</strong> <span id="sumItemsList">Scenic Hill Train Tickets</span>
+          </div>
+
+          <a href="#inquire" class="btn btn-terracotta" id="sendEstimateBtn" style="width: 100%;">
+            Send This Quote to Inquiry →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 SRI LANKA IMAGES GALLERY SECTION (IMAGES 5–20 = 16 MORE IMAGES -> TOTAL 20 IMAGES) -->
+  <section class="section" id="gallery20">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Visual Showcase</span>
+        <h2>20 Sri Lanka Destinations &amp; Moments</h2>
+        <p>Filter by region or browse all 20 verified travel photos across mountains, heritage, wildlife, and beaches.</p>
+      </div>
+
+      <div class="filter-bar reveal" role="tablist">
+        <button type="button" class="f-btn active" data-scene-filter="all">All Scenes (16 Cards + 4 Banners = 20 Images)</button>
+        <button type="button" class="f-btn" data-scene-filter="hills">Hills &amp; Nature</button>
+        <button type="button" class="f-btn" data-scene-filter="heritage">Heritage &amp; Culture</button>
+        <button type="button" class="f-btn" data-scene-filter="coast">Coast &amp; Wildlife</button>
+      </div>
+
+      <!-- 16 GRID IMAGES (IMAGES 5 TO 20) -->
+      <div class="gallery-20-grid" id="sceneGrid">
+        <!-- Image 5 -->
+        <div class="scene-tile reveal r-d1" data-scene="hills">
+          <img src="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Nuwara Eliya and Ella green tea hills" />
+          <span class="scene-caption">05 • Highland Tea Estates</span>
+        </div>
+
+        <!-- Image 6 -->
+        <div class="scene-tile reveal r-d2" data-scene="hills">
+          <img src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Misty mountain peaks and lush valley" />
+          <span class="scene-caption">06 • Misty Knuckles &amp; Ella</span>
+        </div>
+
+        <!-- Image 7 -->
+        <div class="scene-tile reveal r-d3" data-scene="heritage">
+          <img src="https://images.unsplash.com/photo-1546708973-b33954f5b132?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Ancient Sri Lankan temple architecture" />
+          <span class="scene-caption">07 • Kandy Sacred Heritage</span>
+        </div>
+
+        <!-- Image 8 -->
+        <div class="scene-tile reveal r-d4" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Golden sandy beach and turquoise ocean" />
+          <span class="scene-caption">08 • Mirissa Golden Bay</span>
+        </div>
+
+        <!-- Image 9 -->
+        <div class="scene-tile reveal r-d1" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Tropical shoreline waves and palms" />
+          <span class="scene-caption">09 • Unawatuna Palm Shore</span>
+        </div>
+
+        <!-- Image 10 -->
+        <div class="scene-tile reveal r-d2" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Wildlife safari plains and nature reserve" />
+          <span class="scene-caption">10 • Yala Safari Plains</span>
+        </div>
+
+        <!-- Image 11 -->
+        <div class="scene-tile reveal r-d3" data-scene="hills">
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Scenic lake reflection surrounded by hills" />
+          <span class="scene-caption">11 • Highland Lake Reflection</span>
+        </div>
+
+        <!-- Image 12 -->
+        <div class="scene-tile reveal r-d4" data-scene="heritage">
+          <img src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1546708973-b33954f5b132?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Traditional travel boat and tropical waterway" />
+          <span class="scene-caption">12 • Lagoon &amp; River Cruise</span>
+        </div>
+
+        <!-- Image 13 -->
+        <div class="scene-tile reveal r-d1" data-scene="hills">
+          <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Sunbeams filtering through lush rainforest canopy" />
+          <span class="scene-caption">13 • Sinharaja Rainforest</span>
+        </div>
+
+        <!-- Image 14 -->
+        <div class="scene-tile reveal r-d2" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Calm water vista and mountain horizon" />
+          <span class="scene-caption">14 • Bentota River &amp; Horizon</span>
+        </div>
+
+        <!-- Image 15 -->
+        <div class="scene-tile reveal r-d3" data-scene="heritage">
+          <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1546708973-b33954f5b132?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Historic coastal fort architecture and palm trees" />
+          <span class="scene-caption">15 • Galle Dutch Fort Walls</span>
+        </div>
+
+        <!-- Image 16 -->
+        <div class="scene-tile reveal r-d4" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Ocean surf rolling onto tropical coast" />
+          <span class="scene-caption">16 • Weligama Surf Break</span>
+        </div>
+
+        <!-- Image 17 -->
+        <div class="scene-tile reveal r-d1" data-scene="hills">
+          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Valley mist and dramatic mountain scenery" />
+          <span class="scene-caption">17 • Horton Plains Morning</span>
+        </div>
+
+        <!-- Image 18 -->
+        <div class="scene-tile reveal r-d2" data-scene="heritage">
+          <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Nature camping and outdoor Sri Lanka adventure" />
+          <span class="scene-caption">18 • Eco Glamping &amp; Trails</span>
+        </div>
+
+        <!-- Image 19 -->
+        <div class="scene-tile reveal r-d3" data-scene="coast">
+          <img src="https://images.unsplash.com/photo-1520454974749-611b7248ffdb?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Palm hammock overlooking sunny coastal waters" />
+          <span class="scene-caption">19 • Trincomalee &amp; Coast</span>
+        </div>
+
+        <!-- Image 20 -->
+        <div class="scene-tile reveal r-d4" data-scene="heritage">
+          <img src="https://images.unsplash.com/photo-1476900164809-ff19b8ae5968?auto=format&amp;fit=crop&amp;w=800&amp;q=80" data-fallback-1="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Golden sunset sky over mountain ridge" />
+          <span class="scene-caption">20 • Sunset Over Central Hills</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COASTAL BANNER & TRIP INQUIRY FORM -->
+  <section class="section section-linen" id="coastal">
+    <div class="container">
+      <div class="coast-banner reveal">
+        <div>
+          <span class="eyebrow" style="color: var(--gold-leaf);">Southern &amp; East Coast Escapes</span>
+          <h2 style="font-size: clamp(1.85rem, 3.5vw, 2.75rem); color: #ffffff; margin-bottom: 0.8rem;">
+            Sunlit Beaches, Surf Bays &amp; Coastal Heritage
+          </h2>
+          <p style="color: rgba(250, 246, 239, 0.86); font-size: 0.95rem;">
+            Pair upcountry tea estates with relaxed coastal stays in Galle, Mirissa, Tangalle, or Trincomalee—customizable by day and tour add-on.
+          </p>
+        </div>
+        <img
+          src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+          data-fallback-1="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+          alt="Sri Lanka beach coastline banner photo"
+          class="coast-banner-img"
+        />
+      </div>
+
+      <div class="inquiry-card reveal" id="inquire">
+        <div>
+          <span class="eyebrow">Custom Itinerary Request</span>
+          <h2 style="font-size: clamp(1.85rem, 3.4vw, 2.4rem); color: var(--lagoon-dark); margin-bottom: 0.8rem;">
+            Request Your Sri Lanka Tour Plan
+          </h2>
+          <p style="color: var(--ink-muted); font-size: 0.93rem;">
+            Your selected package, guest count, and tour add-ons from the calculator above can be synced straight into this demo request form.
+          </p>
+
+          <div style="margin-top: 1.4rem; display: grid; gap: 0.85rem; font-size: 0.9rem; color: var(--ink-muted);">
+            <div><strong style="color: var(--lagoon-dark);">Sample Domain:</strong> ceylonvoyage-demo.lk</div>
+            <div><strong style="color: var(--lagoon-dark);">Base Hub:</strong> Colombo • Kandy • Ella • Galle</div>
+            <div><strong style="color: var(--lagoon-dark);">Demo Note:</strong> Placeholder rates for UI presentation</div>
+          </div>
+        </div>
+
+        <form class="form-grid" id="tripForm">
+          <div class="two-col">
+            <div class="field">
+              <label for="tripName">Traveler Name</label>
+              <input type="text" id="tripName" placeholder="e.g. Kasun Fernando" required />
+            </div>
+            <div class="field">
+              <label for="tripEmail">Email or WhatsApp</label>
+              <input type="text" id="tripEmail" placeholder="kasun@example.com / +94 77..." required />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="tripPkgSelect">Selected Package</label>
+              <select id="tripPkgSelect">
+                <option value="Cultural Triangle & Kandy (3D)">Cultural Triangle &amp; Kandy (3D)</option>
+                <option value="Tea Hills, Ella & Safari (6D)">Tea Hills, Ella &amp; Safari (6D)</option>
+                <option value="Grand Ceylon Loop (10D)">Grand Ceylon Loop (10D)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tripDate">Arrival Month / Date</label>
+              <input type="date" id="tripDate" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tripNotes">Selected Tour Items &amp; Notes</label>
+            <textarea id="tripNotes" rows="3" placeholder="Tour items and preferences..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-terracotta" style="width: 100%;">Submit Demo Tour Request</button>
+          <div class="inquiry-confirm" id="tripConfirm">
+            ✓ Demo tour request previewed! In a live Sri Lanka tourism site, this submits to your booking desk or WhatsApp itinerary planner.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="foot-cols">
+        <div>
+          <a href="#home" class="brand" style="color: #ffffff; margin-bottom: 0.75rem;">
+            <span class="brand-mark" style="background: var(--terracotta); color: #ffffff;">❖</span>
+            <span>CEYLON VOYAGE</span>
+          </a>
+          <p style="max-width: 320px;">
+            Demo preview for <strong>ceylonvoyage-demo.lk</strong> — Sri Lanka tourism concept with full-width hero, 20 images, and live package + tour item pricing.
+          </p>
+        </div>
+
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#packages">Tour Packages</a></li>
+            <li><a href="#builder">Price Calculator</a></li>
+            <li><a href="#gallery20">20 Sri Lanka Scenes</a></li>
+            <li><a href="#coastal">Coastal Escapes</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Highlights</h4>
+          <ul>
+            <li>Sigiriya &amp; Kandy Heritage</li>
+            <li>Ella &amp; Nuwara Eliya Hills</li>
+            <li>Yala Safari &amp; Southern Coast</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Demo Domain Info</h4>
+          <ul>
+            <li>Domain: ceylonvoyage-demo.lk</li>
+            <li>Sample Currency: USD &amp; LKR</li>
+            <li>hello@ceylonvoyage-demo.lk</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot-base">
+        <div>© 2026 CEYLON VOYAGE (Concept Demo). Sample domain, tour packages &amp; prices for demonstration only.</div>
+        <div>20 Images • Responsive Layout • Live Price Builder</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 0. Multi-Stage Image Fallback (Secondary URL -> Clean SVG Placeholder)
+    const slFallbackSvg =
+      'data:image/svg+xml;charset=UTF-8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+          <rect width="900" height="600" fill="#f1e9dc"/>
+          <rect x="40" y="40" width="820" height="520" rx="24" fill="#faf6ef" stroke="#0f3b3c" stroke-opacity="0.2" stroke-width="2"/>
+          <text x="450" y="290" font-family="Georgia, serif" font-size="34" fill="#0f3b3c" text-anchor="middle">CEYLON VOYAGE • SRI LANKA</text>
+          <text x="450" y="336" font-family="sans-serif" font-size="18" fill="#c85a32" text-anchor="middle">Tourism Concept Demo Preview</text>
+        </svg>`
+      );
+
+    document.querySelectorAll('img').forEach(img => {
+      img.addEventListener('error', function onError() {
+        const fb1 = this.getAttribute('data-fallback-1');
+        if (fb1 && !this.dataset.triedSecondary) {
+          this.dataset.triedSecondary = '1';
+          this.src = fb1;
+        } else if (!this.dataset.triedSvg) {
+          this.dataset.triedSvg = '1';
+          this.src = slFallbackSvg;
+        }
+      });
+    });
+
+    // 1. Domain Modal + Hero Stagger + Counter Animation
+    const domainModal = document.getElementById('domainModal');
+    const enterDemoBtn = document.getElementById('enterDemoBtn');
+    let slCountersRun = false;
+
+    function animateSlCounters() {
+      if (slCountersRun) return;
+      slCountersRun = true;
+
+      document.querySelectorAll('.sl-count').forEach(el => {
+        const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        const duration = 1100;
+        const start = performance.now();
+
+        function frame(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (p < 1) requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function showInViewReveals() {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      document.querySelectorAll('.reveal:not(.visible)').forEach(node => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < vh * 0.96) {
+          node.classList.add('visible');
+        }
+      });
+    }
+
+    enterDemoBtn.addEventListener('click', () => {
+      domainModal.classList.add('hidden');
+      setTimeout(() => {
+        document.body.classList.add('tour-ready');
+        animateSlCounters();
+        showInViewReveals();
+      }, 90);
+    });
+
+    // 2. Scroll Progress & Sticky Header Shadow
+    const scrollBar = document.getElementById('scrollBar');
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', () => {
+      const top = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (top / maxScroll) * 100)) : 0;
+      scrollBar.style.width = pct + '%';
+
+      if (top > 20) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+
+      showInViewReveals();
+    }, { passive: true });
+
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.04, rootMargin: '0px 0px 45px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 3. Mobile Drawer & Resize Reset
+    const mobileBtn = document.getElementById('mobileBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    mobileBtn.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      mobileBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        navLinks.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      }
+      showInViewReveals();
+    });
+
+    // 4. Live Package + Tour Items Price Calculator
+    const pkgSelectorPills = document.querySelectorAll('#pkgSelectorPills .choice-pill');
+    const travelerPills = document.querySelectorAll('#travelerPills .choice-pill');
+    const tourItemCards = document.querySelectorAll('.tour-item-card');
+    const tourCheckboxes = document.querySelectorAll('.tour-chk');
+
+    const liveUsdTotal = document.getElementById('liveUsdTotal');
+    const liveLkrTotal = document.getElementById('liveLkrTotal');
+    const sumPkgName = document.getElementById('sumPkgName');
+    const sumGuests = document.getElementById('sumGuests');
+    const sumPerPerson = document.getElementById('sumPerPerson');
+    const sumDays = document.getElementById('sumDays');
+    const sumItemsList = document.getElementById('sumItemsList');
+
+    const tripPkgSelect = document.getElementById('tripPkgSelect');
+    const tripNotes = document.getElementById('tripNotes');
+    const sendEstimateBtn = document.getElementById('sendEstimateBtn');
+
+    let currentPkg = { name: 'Cultural Triangle & Kandy (3D)', rate: 340, days: 3 };
+    let currentGuests = 2;
+    const sampleLkrRate = 300;
+
+    function recalcTourPrice(shouldBump = true) {
+      let addonsPerPerson = 0;
+      const chosenTitles = [];
+
+      tourItemCards.forEach(card => {
+        const chk = card.querySelector('.tour-chk');
+        if (chk && chk.checked) {
+          card.classList.add('checked');
+          addonsPerPerson += parseInt(chk.getAttribute('data-price'), 10) || 0;
+          chosenTitles.push(chk.getAttribute('data-title'));
+        } else {
+          card.classList.remove('checked');
+        }
+      });
+
+      const perPersonTotal = currentPkg.rate + addonsPerPerson;
+      const grandUsd = perPersonTotal * currentGuests;
+      const grandLkr = grandUsd * sampleLkrRate;
+
+      liveUsdTotal.textContent = '$' + grandUsd.toLocaleString();
+      liveLkrTotal.textContent = 'Approx. LKR ' + grandLkr.toLocaleString() + ' (Sample rate: 1 USD = LKR 300)';
+
+      sumPkgName.textContent = currentPkg.name;
+      sumGuests.textContent = currentGuests + (currentGuests === 1 ? ' Guest' : ' Guests');
+      sumPerPerson.textContent = '$' + perPersonTotal.toLocaleString();
+      sumDays.textContent = currentPkg.days + ' Days';
+      sumItemsList.textContent = chosenTitles.length > 0 ? chosenTitles.join(', ') : 'None selected';
+
+      if (shouldBump) {
+        liveUsdTotal.classList.remove('bump');
+        void liveUsdTotal.offsetWidth;
+        liveUsdTotal.classList.add('bump');
+      }
+    }
+
+    function setActivePackageByIndex(idx) {
+      const targetBtn = pkgSelectorPills[idx];
+      if (!targetBtn) return;
+      pkgSelectorPills.forEach(b => b.classList.remove('active'));
+      targetBtn.classList.add('active');
+      currentPkg = {
+        name: targetBtn.getAttribute('data-name'),
+        rate: parseInt(targetBtn.getAttribute('data-rate'), 10) || 0,
+        days: parseInt(targetBtn.getAttribute('data-days'), 10) || 3
+      };
+      recalcTourPrice(true);
+    }
+
+    pkgSelectorPills.forEach((btn, idx) => {
+      btn.addEventListener('click', () => setActivePackageByIndex(idx));
+    });
+
+    document.querySelectorAll('.select-pkg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-pkg-index'), 10) || 0;
+        setActivePackageByIndex(idx);
+        document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    travelerPills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        travelerPills.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentGuests = parseInt(btn.getAttribute('data-guests'), 10) || 1;
+        recalcTourPrice(true);
+      });
+    });
+
+    tourCheckboxes.forEach(chk => {
+      chk.addEventListener('change', () => recalcTourPrice(true));
+    });
+
+    sendEstimateBtn.addEventListener('click', () => {
+      if (tripPkgSelect) {
+        for (const opt of tripPkgSelect.options) {
+          if (opt.value === currentPkg.name) {
+            tripPkgSelect.value = currentPkg.name;
+            break;
+          }
+        }
+      }
+      if (tripNotes) {
+        tripNotes.value = `Package: ${currentPkg.name} | Travelers: ${currentGuests} | Items: ${sumItemsList.textContent} | Demo Est: ${liveUsdTotal.textContent}`;
+      }
+    });
+
+    recalcTourPrice(false);
+
+    // 5. Scene Filter Tabs (16 Grid Scenes)
+    const sceneFilterBtns = document.querySelectorAll('.f-btn');
+    const sceneTiles = document.querySelectorAll('.scene-tile');
+
+    sceneFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sceneFilterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.getAttribute('data-scene-filter');
+        sceneTiles.forEach(tile => {
+          const cat = tile.getAttribute('data-scene');
+          tile.style.display = (filter === 'all' || cat === filter) ? 'block' : 'none';
+        });
+      });
+    });
+
+    // 6. Demo Tour Request Form
+    const tripForm = document.getElementById('tripForm');
+    const tripConfirm = document.getElementById('tripConfirm');
+
+    tripForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      tripConfirm.style.display = 'block';
+      tripForm.reset();
+    });
+  </script>
+</body>
+</html>
+
